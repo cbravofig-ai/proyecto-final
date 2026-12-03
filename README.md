@@ -123,8 +123,6 @@ errores estándar de Stata.
 7. Abrir `presentacion.qmd` en RStudio y presionar **Render** (requiere Quarto). Genera `presentacion.html`.
  
 ## Declaración de autoría humana y uso de tecnologías digitales emergentes
- 
-## Declaración de autoría humana y uso de tecnologías digitales emergentes
 
 - **Integrantes y responsabilidades:** Camila Bravo Figueroa (trabajo individual: 
 pregunta, datos, código, análisis y redacción).
