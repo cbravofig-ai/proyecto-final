@@ -1,7 +1,7 @@
 * ==============================================================================
 * 03_modelar.do — Estimación de brecha de ingreso autónomo (CASEN 2022, Ñuble)
 * Autora: Camila Bravo Figueroa
-* Fecha: 26-11-2026
+* Fecha: 03-12-2026
 * Entrada: data/processed/casen_nuble_limpio.dta
 * Salida:  output/03_modelar.log
 *          output/tablas/modelos_hito2.tex / .rtf
@@ -70,10 +70,23 @@ esttab m_bruto m_ln_yauth m_asinh_yauth, se label b(%9.3f) varwidth(25) ///
           fmt(%9.0f %5.3f))
 
 esttab m_bruto m_ln_yauth m_asinh_yauth using "output/tablas/modelos_hito2.tex", ///
-    replace se label b(%9.3f) ///
+    replace booktabs nonotes se label b(%9.3f) ///
+    star(* 0.05 ** 0.01 *** 0.001) ///
+    coeflabels(jefa_fem  "Jefatura femenina" ///
+               esc       "Escolaridad (años)" ///
+               edad      "Edad (años)" ///
+               tot_per_h "Tamaño del hogar" ///
+               _cons     "Constante") ///
+    mtitles("Log(Ingreso)" "Log(Ingreso)" "Asinh(Ingreso)") ///
     stats(N r2 controles muestra, ///
-          labels("Observaciones" "R2" "Controles" "Muestra") ///
-          fmt(%9.0f %5.3f))
+          labels("Observaciones" "\$R^2\$" "Controles" "Muestra") ///
+          fmt(%9.0f %5.3f)) ///
+    prehead("\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccc}" "\toprule" ///
+            "Variable & \multicolumn{1}{c}{(1)} & \multicolumn{1}{c}{(2)} & \multicolumn{1}{c}{(3)} \\") ///
+    nonumbers ///
+    posthead("\midrule") ///
+    prefoot("\midrule") ///
+    postfoot("\bottomrule" "\end{tabular*}")
 
 esttab m_bruto m_ln_yauth m_asinh_yauth using "output/tablas/modelos_hito2.rtf", ///
     replace se label b(%9.3f) ///

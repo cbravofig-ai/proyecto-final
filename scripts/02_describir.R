@@ -1,7 +1,7 @@
 # ==============================================================================
 # 02_describir.R — Estadísticas descriptivas ponderadas (CASEN 2022, Ñuble)
 # Autora: Camila Bravo Figueroa
-# Fecha: 26-11-2026
+# Fecha: 03-12-2026
 # Entrada: data/processed/casen_nuble_limpio.dta
 # Salida:  output/tablas/tabla1_descriptivos_casen.csv / .tex / .png
 # ==============================================================================
@@ -190,10 +190,25 @@ nota_tabla1 <- paste(
   "En la fila de mediana, la columna Media muestra la mediana ponderada y la diferencia es entre medianas, sin prueba."
 )
 
+# Versión con nota incluida (para exportar como PNG a la presentación)
 tabla_1_paper <- tt(
   tabla_1_mostrar,
   notes = nota_tabla1
 ) |>
+  group_tt(
+    j = list(
+      "Todos"              = 2:3,
+      "Jefatura femenina"  = 4:5,
+      "Jefatura masculina" = 6:7,
+      "Dif. de medias"     = 8:9
+    )
+  ) |>
+  style_tt(i = 0:7, j = 2:9, align = "c") |>
+  style_tt(i = 7, j = 1:9, bold = TRUE) |>
+  style_tt(i = 7, line = "bt")
+
+# Versión limpia sin nota interna (la nota estilo APA va en informe.tex)
+tabla_1_tex <- tt(tabla_1_mostrar) |>
   group_tt(
     j = list(
       "Todos"              = 2:3,
@@ -214,7 +229,12 @@ tabla_1_paper
 dir.create("output/tablas", recursive = TRUE, showWarnings = FALSE)
 
 write.csv(tabla_1_df, "output/tablas/tabla1_descriptivos_casen.csv", row.names = FALSE)
-save_tt(tabla_1_paper, "output/tablas/tabla1_descriptivos_casen.tex", overwrite = TRUE)
+
+tabla_1_tex |>
+  format_tt(escape = TRUE) |>
+  theme_latex(environment_table = FALSE) |>
+  save_tt("output/tablas/tabla1_descriptivos_casen.tex", overwrite = TRUE)
+
 if (requireNamespace("webshot2", quietly = TRUE)) {
   save_tt(tabla_1_paper, "output/tablas/tabla1_descriptivos_casen.png", overwrite = TRUE)
 }

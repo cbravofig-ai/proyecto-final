@@ -1,8 +1,8 @@
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------
       name:  <unnamed>
        log:  C:\Users\Camila\Desktop\Fundamentos de Programación\proyecto-final\output/03_modelar.log
   log type:  text
- opened on:  26 Nov 2026, 19:12:51
+ opened on:   3 Dec 2026, 12:03:18
 
 . 
 . * Verificar que estout esté instalado (para reproducibilidad en otra máquina)
@@ -106,11 +106,23 @@ Standard errors in parentheses
 
 . 
 . esttab m_bruto m_ln_yauth m_asinh_yauth using "output/tablas/modelos_hito2.tex", ///
->     replace se label b(%9.3f) ///
+>     replace booktabs nonotes se label b(%9.3f) ///
+>     star(* 0.05 ** 0.01 *** 0.001) ///
+>     coeflabels(jefa_fem  "Jefatura femenina" ///
+>                esc       "Escolaridad (años)" ///
+>                edad      "Edad (años)" ///
+>                tot_per_h "Tamaño del hogar" ///
+>                _cons     "Constante") ///
+>     mtitles("Log(Ingreso)" "Log(Ingreso)" "Asinh(Ingreso)") ///
 >     stats(N r2 controles muestra, ///
->           labels("Observaciones" "R2" "Controles" "Muestra") ///
->           fmt(%9.0f %5.3f))
-(file output/tablas/modelos_hito2.tex not found)
+>           labels("Observaciones" "\$R^2\$" "Controles" "Muestra") ///
+>           fmt(%9.0f %5.3f)) ///
+>     prehead("\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccc}" "\toprule" ///
+>             "Variable & \multicolumn{1}{c}{(1)} & \multicolumn{1}{c}{(2)} & \multicolumn{1}{c}{(3)} \\") ///
+>     nonumbers ///
+>     posthead("\midrule") ///
+>     prefoot("\midrule") ///
+>     postfoot("\bottomrule" "\end{tabular*}")
 (output written to output/tablas/modelos_hito2.tex)
 
 . 
@@ -119,7 +131,6 @@ Standard errors in parentheses
 >     stats(N r2 controles muestra, ///
 >           labels("Observaciones" "R2" "Controles" "Muestra") ///
 >           fmt(%9.0f %5.3f))
-(file output/tablas/modelos_hito2.rtf not found)
 (output written to output/tablas/modelos_hito2.rtf)
 
 . 
@@ -130,5 +141,5 @@ Standard errors in parentheses
       name:  <unnamed>
        log:  C:\Users\Camila\Desktop\Fundamentos de Programación\proyecto-final\output/03_modelar.log
   log type:  text
- closed on:  26 Nov 2026, 19:12:51
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ closed on:   3 Dec 2026, 12:03:19
+------------------------------------------------------------------------------------------------------------------
