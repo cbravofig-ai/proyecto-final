@@ -1,0 +1,282 @@
+% =============================================================================
+% INFORME FINAL — PROYECTO DE INVESTIGACIÓN REPRODUCIBLE
+% Fundamentos de Programación para Análisis Económico
+% Escuela de Administración y Negocios, UdeC Chillán
+% Autora: Camila Bravo Figueroa
+% Fecha: 03-12-2026
+% =============================================================================
+
+\documentclass[12pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tabularray}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+% Estilo APA 7 para títulos de tablas y figuras (número en negrita, título en cursiva)
+\captionsetup{
+  labelsep=newline,
+  justification=raggedright,
+  singlelinecheck=false,
+  labelfont=bf,
+  textfont=it,
+  skip=8pt
+}
+
+% Macro estándar de Stata (esttab) para estrellas de significancia
+\providecommand{\sym}[1]{\ifmmode^{#1}\else\(^{#1}\)\fi}
+
+\title{\textbf{Hogares con jefatura femenina perciben 24\,\% menos de ingreso autónomo en Ñuble: evidencia de la CASEN 2022}}
+\author{Camila Bravo Figueroa}
+\date{\small Fundamentos de Programación para Análisis Económico\\
+      \small\textit{Escuela de Administración y Negocios, UdeC Chillán}\\
+      \footnotesize\textbf{03 de diciembre, 2026}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Este informe analiza la brecha de ingreso autónomo mensual entre hogares con
+jefatura femenina y masculina en la Región de Ñuble, utilizando datos de la
+Encuesta CASEN 2022 para 1.782 hogares con jefaturas de 20 a 59 años. Mediante
+mínimos cuadrados ordinarios ponderados por el factor de expansión regional, se
+encuentra que la jefatura femenina se asocia a un ingreso autónomo 24{,}0\,\% menor
+(equivalente a $-\$152.471$ mensuales evaluado en la mediana masculina de
+$\$634.167$) a igual escolaridad, edad y tamaño del hogar. La asociación se
+mantiene al incorporar los hogares con ingreso cero mediante la transformación
+\texttt{asinh} (una alternativa al logaritmo que admite ceros) y debe
+interpretarse como una asociación estadística, no como un efecto causal.
+\end{abstract}
+
+% -----------------------------------------------------------------------------
+\section{Introducción}
+\label{sec:intro}
+
+¿Cuánto menor es el ingreso autónomo mensual de los hogares con jefatura femenina
+respecto de los hogares con jefatura masculina en la Región de Ñuble, entre
+jefaturas de 20 a 59 años, a igual escolaridad, edad de la jefatura y tamaño del
+hogar? Responder esta pregunta permite evaluar si la diferencia de ingresos entre
+hogares persiste incluso al comparar jefaturas con características observables
+similares, aportando evidencia cuantitativa en pesos para el diseño de políticas
+públicas regionales en materia de brechas de género.
+
+La Sección~\ref{sec:resultados} muestra que la brecha no solo existe en términos
+brutos ($\$112.167$ menos en la mediana y $\$262.893$ menos en la media), sino
+que se amplía al controlar por escolaridad, edad y tamaño del hogar, alcanzando
+una asociación de $-24{,}0$\,\% en el modelo principal.
+
+% -----------------------------------------------------------------------------
+\section{Datos}
+\label{sec:datos}
+
+Los datos provienen de la Encuesta de Caracterización Socioeconómica Nacional
+(CASEN 2022), publicada por el Ministerio de Desarrollo Social y Familia en su
+Observatorio Social (\url{https://observatorio.ministeriodesarrollosocial.gob.cl},
+descargada el 12 de noviembre de 2026). La unidad de observación original son
+las personas; al filtrar por la jefatura de hogar (\texttt{pco1 == 1}) en la
+Región de Ñuble (\texttt{region == 16}) y tramo etario de 20 a 59 años, se
+obtienen 1.791 hogares iniciales.
+
+El proceso de limpieza documentado en \texttt{scripts/01\_limpiar.R} aplica tres
+criterios explícitos:
+\begin{itemize}
+  \item \textbf{Valores faltantes:} se excluyen 9 hogares sin dato de escolaridad
+        (\texttt{esc}), equivalentes al 0{,}5\,\% de la muestra, en lugar de
+        rellenarlos (imputarlos), ya que es una variable clave del modelo y
+        representan una proporción muy pequeña. La muestra final queda en 1.782
+        hogares (953 con jefatura femenina y 829 con jefatura masculina).
+  \item \textbf{Hogares con ingreso autónomo cero:} 111 hogares de la muestra
+        limpia registran \texttt{yauth = 0} (6{,}6\,\% en jefatura femenina y
+        5{,}0\,\% en masculina, ponderado). No corresponden a errores de registro,
+        sino a hogares sin ingresos autónomos; dado que $\ln(0)$ no está
+        definido, quedan excluidos del modelo logarítmico ($n = 1.671$) pero se
+        conservan completos en la especificación de robustez ($n = 1.782$).
+  \item \textbf{Valores extremos (outliers):} la cola derecha alcanza un
+        percentil 99 de $\$4.525.000$ y un máximo de $\$9.643.334$. Se mantienen
+        porque corresponden a hogares reales de altos ingresos (no a errores de
+        registro) y al usar el ingreso en logaritmo (\texttt{ln}) y en
+        \texttt{asinh} se reduce la influencia de estos valores extremos en la
+        estimación.
+\end{itemize}
+
+La Tabla~\ref{tab:descriptivos} resume las estadísticas descriptivas ponderadas
+por el factor de expansión regional (\texttt{expr}), generadas en
+\texttt{scripts/02\_describir.R}. El ingreso autónomo medio es de $\$694.514$ en
+hogares con jefatura femenina frente a $\$957.408$ en jefatura masculina
+(diferencia de $-\$262.893$, $p < 0{,}001$), mientras que las medianas son
+$\$522.000$ y $\$634.167$, respectivamente ($-\$112.167$). Al mismo tiempo, las
+jefas de hogar presentan ligeramente mayor escolaridad promedio (11{,}84 vs.\
+11{,}53 años) y hogares más numerosos (3{,}04 vs.\ 2{,}79 personas), pero son en
+promedio 2{,}15 años más jóvenes (42{,}45 vs.\ 44{,}59 años).
+
+\begin{table}[H]
+  \centering
+  \caption{Estadísticas descriptivas ponderadas según sexo de la jefatura de
+           hogar en Ñuble (CASEN 2022, $n = 1.782$)}
+  \label{tab:descriptivos}
+  \resizebox{\textwidth}{!}{%
+    \input{output/tablas/tabla1_descriptivos_casen.tex}%
+  }
+  \vspace{4pt}
+  \par\noindent\parbox{\textwidth}{\footnotesize\color{black!75}\textit{Nota.} Elaboración propia
+  a partir de la Encuesta CASEN 2022 (Ministerio de Desarrollo Social y Familia).
+  Muestra de hogares de la Región de Ñuble con jefaturas de 20 a 59 años tras
+  excluir 9 observaciones sin dato de escolaridad ($n = 1.782$). Las medias y
+  desviaciones estándar están ponderadas con el factor de expansión regional
+  (\texttt{expr}). Dif.\ corresponde a la diferencia ponderada (Jefatura femenina
+  $-$ Jefatura masculina) estimada mediante MCO ponderado; los $p$-valores son
+  aproximados, pues no corrigen por el diseño muestral de la encuesta. En la
+  fila de mediana, la columna Media muestra la mediana ponderada y la diferencia
+  es entre medianas, sin prueba.}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\section{Metodología}
+\label{sec:metodo}
+
+Se estima un modelo de regresión lineal múltiple mediante mínimos cuadrados
+ordinarios (MCO) ponderados por el factor de expansión regional (\texttt{expr})
+con errores estándar robustos, ejecutado en Stata (\texttt{scripts/03\_modelar.do}):
+\begin{equation}
+  \ln(\text{yauth}_i) = \beta_0 + \beta_1\,\text{jefa\_fem}_i
+                      + \beta_2\,\text{esc}_i + \beta_3\,\text{edad}_i
+                      + \beta_4\,\text{tot\_per\_h}_i + u_i
+  \label{eq:modelo}
+\end{equation}
+donde $\text{yauth}_i$ es el ingreso autónomo mensual del hogar $i$,
+$\text{jefa\_fem}_i$ es una variable binaria igual a 1 si la jefatura es femenina
+y 0 si es masculina, $\text{esc}_i$ mide los años de escolaridad de la jefatura,
+$\text{edad}_i$ su edad en años y $\text{tot\_per\_h}_i$ el número de personas
+del hogar. La variación porcentual exacta asociada a la jefatura femenina se
+calcula como $100 \times (e^{\hat{\beta}_1} - 1)$.
+
+Como análisis de robustez frente a la exclusión de los 111 hogares con ingreso
+autónomo cero, se estima la misma especificación reemplazando $\ln(\text{yauth}_i)$
+por la transformación $\text{asinh}(\text{yauth}_i)$, una alternativa al logaritmo
+que sí está definida en cero y permite conservar los 1.782 hogares. La
+ecuación~\eqref{eq:modelo} describe asociaciones condicionales y no identifica
+un efecto causal.
+
+% -----------------------------------------------------------------------------
+\section{Resultados}
+\label{sec:resultados}
+
+La Figura~\ref{fig:distribucion} compara la distribución ponderada del ingreso
+autónomo mensual según el sexo de la jefatura. La densidad de los hogares con
+jefatura femenina se concentra en tramos más bajos y presenta una cola derecha
+más delgada, reflejando una diferencia de $\$112.167$ en el ingreso mediano.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Distribución ponderada del ingreso autónomo mensual según sexo de la
+           jefatura de hogar en Ñuble (CASEN 2022)}
+  \label{fig:distribucion}
+  \includegraphics[width=0.92\textwidth]{output/figuras/fig1_distribucion_ingreso.pdf}
+\end{figure}
+
+Para explorar si esta diferencia responde a menor escolaridad, la
+Figura~\ref{fig:escolaridad} desagrega el ingreso autónomo promedio por tramos
+educativos. En los cuatro niveles de escolaridad los hogares con jefatura
+femenina registran ingresos menores, y la brecha en pesos se amplía en los
+niveles de educación media y superior.
+
+\begin{figure}[H]
+  \centering
+  \caption{Ingreso autónomo mensual promedio ponderado según nivel de escolaridad
+           y sexo de la jefatura en Ñuble (CASEN 2022)}
+  \label{fig:escolaridad}
+  \includegraphics[width=0.92\textwidth]{output/figuras/fig2_ingreso_escolaridad.pdf}
+\end{figure}
+
+La Tabla~\ref{tab:modelos} presenta las estimaciones por MCO ponderado. En la
+columna~(1), sin controles, la jefatura femenina se asocia a un ingreso
+19{,}0\,\% menor ($e^{-0{,}211} - 1 \approx -0{,}190$, $p < 0{,}001$). Al
+incorporar escolaridad, edad y tamaño del hogar en la columna~(2), la brecha
+asociada aumenta en magnitud a $-24{,}0$\,\% ($e^{-0{,}275} - 1 \approx -0{,}240$,
+$p < 0{,}001$). Este aumento es consistente con los descriptivos: las jefas de
+hogar tienen en promedio algo más de escolaridad y hogares más grandes, dos
+variables asociadas positivamente al ingreso autónomo ($+11{,}1$\,\% por año de
+escolaridad y $+14{,}3$\,\% por integrante adicional), por lo que al mantenerlas
+constantes la brecha condicional resulta mayor que la bruta.
+
+En términos de importancia económica, una diferencia de $-24{,}0$\,\% equivale a
+$-\$152.471$ mensuales evaluado en la mediana masculina ($\$634.167$) y a
+$-\$230.188$ mensuales evaluado en la media masculina ($\$957.408$). Se trata de
+una magnitud económicamente relevante para el presupuesto mensual de los hogares
+de Ñuble, más allá de su alta significancia estadística. El $R^2$ del modelo
+principal es 0{,}219, un nivel habitual en datos de corte transversal de
+encuestas sociales. Finalmente, la columna~(3) confirma que al incluir los 111
+hogares con ingreso cero mediante $\text{asinh}(\text{yauth})$, la asociación
+negativa persiste y se acentúa ($\hat{\beta}_1 = -0{,}556$, $p < 0{,}01$), lo
+que es coherente con la mayor incidencia de hogares sin ingreso autónomo en la
+jefatura femenina.
+
+\begin{table}[H]
+  \centering
+  \caption{Brecha de ingreso autónomo según sexo de la jefatura de hogar en Ñuble
+           (CASEN 2022)}
+  \label{tab:modelos}
+  \small
+  \input{output/tablas/modelos_hito2.tex}
+  \vspace{4pt}
+  \par\noindent\parbox{\textwidth}{\footnotesize\color{black!75}\textit{Nota.} Elaboración propia
+  a partir de la Encuesta CASEN 2022 (Ministerio de Desarrollo Social y Familia).
+  Estimaciones por mínimos cuadrados ordinarios (MCO) ponderados por el factor de
+  expansión regional (\texttt{expr}). Errores estándar robustos entre paréntesis.
+  $^{*}p < 0{,}05$; $^{**}p < 0{,}01$; $^{***}p < 0{,}001$.}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\section{Conclusión}
+\label{sec:conclusion}
+
+En la Región de Ñuble, los hogares con jefatura femenina de 20 a 59 años se
+asocian a un ingreso autónomo mensual 24{,}0\,\% menor que los hogares con
+jefatura masculina a igual escolaridad, edad y tamaño del hogar, lo que
+representa cerca de $\$152.471$ menos al mes respecto de la mediana masculina.
+La brecha persiste en todos los niveles educativos y se mantiene al incorporar
+los hogares con ingreso cero.
+
+Tres limitaciones acotan la interpretación de estos resultados. Primero, el
+análisis es de corte transversal y captura asociaciones, no relaciones causales.
+Segundo, el modelo no incluye controles laborales o de composición familiar como
+horas trabajadas, rama de actividad, formalidad o número de perceptores de
+ingreso en el hogar, factores que podrían explicar parte importante de la brecha
+observada. Tercero, los errores estándar ponderados no incorporan la estructura
+completa de conglomerados y estratos del diseño muestral complejo de la CASEN.
+
+% -----------------------------------------------------------------------------
+\section*{Declaración de autoría humana y uso de tecnologías digitales emergentes}
+
+\begin{itemize}
+  \item \textbf{Integrantes y responsabilidades:} Camila Bravo Figueroa (trabajo
+        individual: pregunta, datos, código, análisis y redacción).
+  \item \textbf{Herramienta(s) de IA utilizada(s):} Gemini y Claude.
+  \item \textbf{Para qué se usó:} \textbf{Gemini:} apoyo puntual para ubicar
+        literatura chilena inicial, resolver dudas de sintaxis en R, Stata, LaTeX
+        y Quarto (\texttt{tinytable}, \texttt{estadd}, \texttt{esttab},
+        \texttt{ggplot2} y estructura de plantillas), depurar errores de
+        compilación y revisar el cumplimiento de la pauta de reproducibilidad.
+        \textbf{Claude:} apoyo en el diseño estético de las láminas de Quarto
+        (paleta visual, tipografía y estilo en \texttt{estilo/estilo.scss}).
+  \item \textbf{Qué hizo la autora:} Planteó la pregunta de investigación, la
+        justificación y el diseño empírico; revisó el libro de códigos y la
+        literatura; definió y justificó las decisiones de limpieza y robustez;
+        adaptó y ejecutó todos los scripts en RStudio, Stata y Overleaf; verificó
+        cada cifra, figura y tabla; y gestionó el repositorio en GitHub.
+  \item \textbf{Verificación:} Confirmo que entiendo y puedo explicar todo lo que
+        entrego, incluida cada línea de código.
+\end{itemize}
+
+\end{document}
