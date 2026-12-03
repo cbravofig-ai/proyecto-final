@@ -1,0 +1,214 @@
+/*-- scss:defaults --*/
+// =============================================================================
+// estilo.scss — Tema de la presentación (Quarto revealjs)
+// Misma tipografía que el informe LaTeX (Latin Modern Roman) y misma paleta
+// que las figuras de 04_figuras.R (azul institucional + oro).
+// =============================================================================
+
+// Paleta (idéntica a colores_jefa en scripts/04_figuras.R)
+$azul:       #223c6a;
+$oro:        #E69F00;
+$oro-texto:  #B37700;   // oro más oscuro: se lee mejor como texto sobre blanco
+$tinta:      #1f2733;
+$gris:       #6b7280;
+$gris-claro: #e5e7eb;
+$crema:      #faf7f0;
+
+// Variables del tema base de reveal
+$body-bg:                 #ffffff;
+$body-color:              $tinta;
+$link-color:              $azul;
+$text-muted:              $gris;
+$font-family-sans-serif:  "Latin Modern Roman", "LM Roman 10", "CMU Serif", Georgia, serif;
+$presentation-font-size-root: 34px;
+$presentation-line-height: 1.4;
+$presentation-heading-font: "Latin Modern Roman Demi", "Latin Modern Roman", Georgia, serif;
+$presentation-heading-color: $azul;
+$presentation-heading-font-weight: 400;
+$presentation-heading-text-transform: none;
+$presentation-heading-letter-spacing: 0;
+$presentation-h2-font-size: 1.45em;
+$presentation-h3-font-size: 1.1em;
+
+/*-- scss:rules --*/
+
+// Las fuentes Latin Modern se declaran en estilo/fuentes.html (include-in-header),
+// para que sus rutas se resuelvan desde la raíz del proyecto.
+
+// --- Títulos de slide con una línea dorada corta debajo ----------------------
+.reveal h2 {
+  margin-bottom: 0.7em;
+  line-height: 1.15;
+  &:empty { display: none; }   // slide de cierre: título vacío, sin línea
+  &::after {
+    content: "";
+    display: block;
+    width: 2.2em;
+    height: 3px;
+    margin-top: 0.35em;
+    background: $oro;
+  }
+}
+
+.reveal strong { color: $azul; }
+
+// Etiqueta pequeña sobre el título: "01 · La pregunta"
+.reveal .kicker {
+  display: block;
+  font-size: 0.5em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: $oro-texto;
+  margin-bottom: 0.2em;
+}
+
+// Viñetas: marcador dorado discreto
+.reveal ul { list-style: none; margin-left: 0; }
+.reveal ul li { position: relative; padding-left: 1.1em; margin-bottom: 0.45em; }
+.reveal ul li::before {
+  content: "";
+  position: absolute; left: 0.1em; top: 0.62em;
+  width: 0.4em; height: 0.4em;
+  background: $oro;
+  border-radius: 50%;
+}
+
+// --- Portada -----------------------------------------------------------------
+#title-slide {
+  text-align: left;
+  .title {
+    font-size: 1.75em;
+    line-height: 1.15;
+    color: $azul;
+    max-width: 92%;
+    &::after {
+      content: "";
+      display: block;
+      width: 3em; height: 4px;
+      margin: 0.55em 0 0.35em;
+      background: $oro;
+    }
+  }
+  .subtitle { font-size: 0.85em; color: $gris; font-style: italic; }
+  .quarto-title-authors { justify-content: flex-start; margin-top: 1.6em; }
+  .quarto-title-author-name, .author { color: $tinta; font-size: 0.8em; }
+  .date { font-size: 0.6em; color: $gris; }
+  .institute { font-size: 0.6em; color: $gris; }
+}
+
+// --- Pregunta destacada --------------------------------------------------------
+.reveal .pregunta {
+  font-size: 1.15em;
+  line-height: 1.35;
+  color: $tinta;
+  border-left: 4px solid $oro;
+  padding: 0.15em 0 0.15em 0.8em;
+  margin: 0.2em 0 0.9em;
+}
+
+// --- Tarjetas de cifras ------------------------------------------------------
+.reveal .cifras {
+  display: flex;
+  gap: 0.6em;
+  margin: 0.1em 0 0.9em;
+}
+.reveal .cifra {
+  flex: 1;
+  background: $crema;
+  border-top: 3px solid $azul;
+  padding: 0.45em 0.6em 0.5em;
+  .num { display: block; font-size: 1.5em; color: $azul; line-height: 1.1; }
+  .lab { display: block; font-size: 0.55em; color: $gris; margin-top: 0.25em; }
+  &.oro { border-top-color: $oro; .num { color: $oro-texto; } }
+}
+
+.reveal .detalle { font-size: 0.66em; }
+.reveal .detalle li { margin-bottom: 0.35em; }
+
+// --- Tabla de regresión --------------------------------------------------------
+.reveal table.tabla-reg {
+  font-size: 0.56em;
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0;
+  th, td { border: none; padding: 0.18em 0.6em; }
+  thead th {
+    color: $azul;
+    font-weight: 400;
+    border-bottom: 1.5px solid $azul;
+    text-align: center;
+    vertical-align: bottom;
+    line-height: 1.2;
+  }
+  thead th:first-child { text-align: left; }
+  td { text-align: center; }
+  td:first-child { text-align: left; }
+  tbody tr.ee td { color: $gris; font-size: 0.85em; padding-top: 0; }
+  tbody tr.clave td { background: rgba($oro, 0.14); font-weight: 700; color: $tinta; }
+  tbody tr.clave.ee td { font-weight: 400; color: $gris; }
+  tbody tr.gof td { border-top: 1px solid $gris-claro; }
+  tbody tr.gof ~ tr.gof td { border-top: none; }
+  tbody tr:last-child td { border-bottom: 1.5px solid $azul; }
+}
+.reveal .nota-tabla { font-size: 0.42em; color: $gris; margin-top: 0.5em; line-height: 1.35; }
+
+// Recuadro con la lectura en pesos
+.reveal .lectura {
+  background: $azul;
+  color: #ffffff;
+  padding: 0.7em 0.85em;
+  .big { display: block; font-size: 2em; line-height: 1; color: $oro; }
+  .sub { display: block; font-size: 0.55em; opacity: 0.85; margin: 0.3em 0 0.8em; }
+  .pesos { display: block; font-size: 1.15em; line-height: 1.1; }
+  .pie { display: block; font-size: 0.5em; opacity: 0.85; margin-top: 0.3em; line-height: 1.3; }
+  .sep { display: block; border-top: 1px solid rgba(255,255,255,0.25); margin: 0.7em 0; }
+}
+
+// --- Conclusión en dos bloques ---------------------------------------------------
+.reveal .bloque .etiqueta {
+  display: block;
+  font-size: 0.72em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $oro-texto;
+  margin-bottom: 0.6em;
+}
+.reveal .bloque { font-size: 0.78em; }
+.reveal .bloque.limites ul li::before { background: $gris; }
+
+// --- Cierre --------------------------------------------------------------------
+.reveal .cierre {
+  text-align: left;
+  color: #ffffff;
+  margin-top: 4.5em;
+  .gracias {
+    display: block;
+    font-family: "Latin Modern Roman Demi", "Latin Modern Roman", Georgia, serif;
+    font-size: 2.6em; line-height: 1.1; color: #ffffff;
+    &::after {
+      content: ""; display: block;
+      width: 1.2em; height: 4px; margin: 0.3em 0 0.5em;
+      background: $oro;
+    }
+  }
+  p { color: rgba(255,255,255,0.85); font-size: 0.8em; }
+  a { color: $oro; }
+}
+
+// --- Pie de página y número de slide -------------------------------------------
+.reveal .footer { font-size: 0.4em; color: $gris; }
+.reveal .slide-number { color: $gris; background: transparent; font-size: 0.5em;
+  font-family: "Latin Modern Roman", Georgia, serif; }
+.reveal code { color: $azul; background: transparent; font-size: 0.85em; }
+.reveal .progress { color: $oro; }
+
+// Imágenes sin sombra ni borde
+.reveal img { box-shadow: none; border: none; }
+
+// --- Ecuación del modelo (slide 04) -------------------------------------------
+.reveal .ecuacion {
+  font-size: 0.68em;
+  text-align: center;
+  color: $tinta;
+  margin: -0.4em 0 0.5em;
+}
